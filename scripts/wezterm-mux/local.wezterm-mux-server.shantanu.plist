@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.wezterm-mux-server.shantanu</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Applications/WezTerm.app/Contents/MacOS/wezterm-mux-server</string>
+    <string>--skip-config</string>
+  </array>
+  <key>UserName</key>
+  <string>shantanu</string>
+  <key>GroupName</key>
+  <string>staff</string>
+  <key>WorkingDirectory</key>
+  <string>/Users/shantanu</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>/Users/shantanu</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/Users/shantanu/.cargo/bin:/Users/shantanu/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>LANG</key>
+    <string>en_US.UTF-8</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/shantanu/.local/state/wezterm/mux.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/shantanu/.local/state/wezterm/mux.stderr.log</string>
+</dict>
+</plist>

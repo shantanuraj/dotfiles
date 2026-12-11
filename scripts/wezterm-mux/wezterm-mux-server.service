@@ -1,0 +1,14 @@
+[Unit]
+Description=WezTerm mux server
+
+[Service]
+Type=simple
+ExecStart=%h/.cargo/bin/wezterm-mux-server --skip-config
+WorkingDirectory=%h
+Environment=PATH=%h/.cargo/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Restart=always
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=default.target

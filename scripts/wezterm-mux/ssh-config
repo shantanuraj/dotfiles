@@ -1,0 +1,15 @@
+# Stable SSH identities; the proxy selects the reachable network route.
+Host mba-2
+    HostName mba-2
+
+Host mbp-5
+    HostName mbp-5
+
+Host mba-2 mbp-5
+    User shantanu
+    ProxyCommand /usr/bin/python3 ~/.dotfiles/scripts/wezterm-mux/mac-ssh-proxy.py %h %p
+    ProxyUseFDpass yes
+
+# Explicit routes remain direct and do not use automatic fallback.
+Host mba-2.local mba-2.cuscus-vibe.ts.net mba-2.auxois-tet.ts.net mbp-5.local mbp-5.cuscus-vibe.ts.net mbp-5.auxois-tet.ts.net
+    User shantanu
