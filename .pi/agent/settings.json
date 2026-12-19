@@ -11,7 +11,7 @@
   "followUpMode": "all",
   "treeFilterMode": "default",
   "defaultThinkingLevel": "xhigh",
-  "theme": "amberglass",
+  "theme": "folio-linen/folio-walnut",
   "editorPaddingX": 2,
   "compaction": {
     "enabled": false

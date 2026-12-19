@@ -33,7 +33,8 @@ return require("lazy").setup({
       "rktjmp/lush.nvim",
     },
     config = function()
-      vim.cmd.colorscheme(is_remote and "nordbones" or "amberglass")
+      -- Leave 'background' unset so the TUI can follow terminal color changes.
+      vim.cmd.colorscheme(is_remote and "nordbones" or "folio")
     end,
   },
 
@@ -220,7 +221,7 @@ return require("lazy").setup({
           },
         },
         options = {
-          theme = is_remote and "nordbones" or require("user.amberglass").lualine(),
+          theme = is_remote and "nordbones" or require("user.folio").lualine,
           component_separators = "",
           section_separators = "",
           globalstatus = true,

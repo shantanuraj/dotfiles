@@ -99,18 +99,44 @@ wezterm.on("gui-startup", function()
 	end
 end)
 
+-- WezTerm reloads the config on appearance changes. The mux has no GUI.
+-- Keep the ANSI slots aligned with .config/nvim/lua/user/folio.lua.
+local walnut = {
+	bg = "#140F08",
+	bar = "#1A160F",
+	line = "#241F18",
+	selection = "#384C4B",
+	copper = "#EC9E73",
+	ansi = { "#241F18", "#E78985", "#A6BB8C", "#D6AD66", "#8CB4CA", "#CAA0BB", "#88BDB0", "#D6CEC0" },
+	brights = { "#A3988D", "#F39F9A", "#BBD09B", "#EAC37D", "#A6C9DD", "#DEB5D0", "#A0D3C7", "#EAE0D0" },
+}
+local linen = {
+	bg = "#F3EFE5",
+	bar = "#EBE5D9",
+	line = "#EDE8DD",
+	selection = "#C6D8D5",
+	copper = "#984423",
+	ansi = { "#EBE5D9", "#A43246", "#47613D", "#815311", "#39617B", "#7D4D6A", "#30655E", "#393632" },
+	brights = { "#676157", "#8E223A", "#35552D", "#764508", "#214F70", "#73365F", "#165450", "#282723" },
+}
+local function palette_for(appearance)
+	return appearance:find("Dark") and walnut or linen
+end
+
+local folio = palette_for(wezterm.gui and wezterm.gui.get_appearance() or "Dark")
+local fg, muted, strong = folio.ansi[8], folio.brights[1], folio.brights[8]
+
 wezterm.on("update-status", function(window)
 	local workspace = window:active_workspace()
 	local date = wezterm.strftime("%a %b %-d %H:%M")
-	local colors = { workspace = "#EABC75", separator = "#665031", date = "#9B8055" }
+	-- A running window can change appearance after this callback was registered.
+	local colors = palette_for(window:get_appearance())
 
 	window:set_right_status(wezterm.format({
-		{ Foreground = { Color = colors.workspace } },
+		{ Foreground = { Color = colors.copper } },
 		{ Text = workspace },
-		{ Foreground = { Color = colors.separator } },
-		{ Text = " | " },
-		{ Foreground = { Color = colors.date } },
-		{ Text = date .. " " },
+		{ Foreground = { Color = colors.brights[1] } },
+		{ Text = " | " .. date .. " " },
 	}))
 end)
 
@@ -221,40 +247,6 @@ wezterm.on("user-var-changed", function(window, pane, name, value)
 	window:set_config_overrides(overrides)
 end)
 
--- Amberglass stays dark regardless of macOS appearance.
--- Keep ANSI slots in sync with .config/nvim/lua/user/amberglass.lua.
-local amberglass = {
-	foreground = "#D9AA63",
-	background = "#15120D",
-	cursor_fg = "#15120D",
-	cursor_bg = "#FFD393",
-	cursor_border = "#FFD393",
-	selection_fg = "#D9AA63",
-	selection_bg = "#49351D",
-	split = "#665031",
-	scrollbar_thumb = "#665031",
-	ansi = { "#211B12", "#D98267", "#A7AD79", "#E8B461", "#A3A699", "#B49A79", "#9FA889", "#D9AA63" },
-	brights = { "#9B8055", "#E99A7D", "#BCC28C", "#FFD393", "#BDC0B1", "#CBB18D", "#B7C09E", "#EABC75" },
-	tab_bar = {
-		background = "#100E0A",
-		active_tab = { bg_color = "#2C2316", fg_color = "#EABC75", intensity = "Bold" },
-		inactive_tab = { bg_color = "#100E0A", fg_color = "#9B8055" },
-		inactive_tab_hover = { bg_color = "#211B12", fg_color = "#D9AA63" },
-		new_tab = { bg_color = "#100E0A", fg_color = "#9B8055" },
-		new_tab_hover = { bg_color = "#211B12", fg_color = "#EABC75" },
-	},
-}
-
--- Clear colors left by the old appearance handler when hot-reloading.
--- Preserve unrelated overrides (e.g. zen mode), and avoid a reload loop.
-wezterm.on("window-config-reloaded", function(window)
-	local overrides = window:get_config_overrides() or {}
-	if overrides.colors ~= nil then
-		overrides.colors = nil
-		window:set_config_overrides(overrides)
-	end
-end)
-
 local config = {}
 
 if wezterm.config_builder then
@@ -267,7 +259,27 @@ config.initial_cols = 160
 config.initial_rows = 48
 config.default_prog = { "/bin/zsh", "-l" }
 
-config.colors = amberglass
+config.colors = {
+	foreground = fg,
+	background = folio.bg,
+	cursor_fg = folio.bg,
+	cursor_bg = folio.copper,
+	cursor_border = folio.copper,
+	selection_fg = strong,
+	selection_bg = folio.selection,
+	split = muted,
+	scrollbar_thumb = muted,
+	ansi = folio.ansi,
+	brights = folio.brights,
+	tab_bar = {
+		background = folio.bar,
+		active_tab = { bg_color = folio.bg, fg_color = strong, intensity = "Bold" },
+		inactive_tab = { bg_color = folio.bar, fg_color = muted },
+		inactive_tab_hover = { bg_color = folio.line, fg_color = fg, italic = true },
+		new_tab = { bg_color = folio.bar, fg_color = muted },
+		new_tab_hover = { bg_color = folio.line, fg_color = folio.copper },
+	},
+}
 config.default_cursor_style = "SteadyBlock"
 config.window_background_opacity = 1.0
 config.text_background_opacity = 1.0
@@ -286,8 +298,8 @@ config.show_tab_index_in_tab_bar = false
 config.show_new_tab_button_in_tab_bar = false
 config.window_frame = {
 	font_size = 14.0,
-	active_titlebar_bg = "#100E0A",
-	inactive_titlebar_bg = "#100E0A",
+	active_titlebar_bg = folio.bar,
+	inactive_titlebar_bg = folio.bar,
 }
 config.window_padding = {
 	left = 0,
@@ -386,6 +398,10 @@ local clear_pattern = {
 		{ CopyMode = "AcceptPattern" },
 	},
 }
+
+if not wezterm.gui then
+	return config
+end
 
 local key_tables = wezterm.gui.default_key_tables()
 
