@@ -20,7 +20,8 @@ vim.g.mapleader = " "
 -- options
 require("user.options")
 
--- include lazy
+-- Install before plugins create their repeating timers.
+require("user.timer_guard")
 require("user.plugins")
 
 require("user.keymaps")
