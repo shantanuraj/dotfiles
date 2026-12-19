@@ -277,6 +277,8 @@ config.default_workspace = "dev"
 config.font = wezterm.font("Berkeley Mono")
 config.term = "wezterm"
 config.font_size = 14.0
+-- Give Berkeley Mono's undercurls room to dip without clipping at the cell edge.
+config.underline_position = "40%"
 config.use_fancy_tab_bar = false
 config.tab_bar_at_bottom = true
 config.tab_max_width = 24
